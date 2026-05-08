@@ -1,0 +1,9 @@
+# Project tools
+.vscode
+
+# OS files
+.DS_Store
+
+
+# Testing
+test

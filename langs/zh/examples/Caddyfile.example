@@ -1,0 +1,39 @@
+{
+    auto_https off
+}
+
+:8080 {
+    log {
+        output discard
+    }
+
+    @version path /api/version /v1/api/version
+    handle @version {
+        respond 200 {
+            body `{ "version": "1.0" }`
+        }
+    }
+
+    @tags path /api/tags /v1/api/tags
+    handle @tags {
+        rewrite * /v1/models
+        reverse_proxy http://host.docker.internal:1235 {
+            flush_interval -1
+            header_up Host {upstream_hostport}
+        }
+    }
+
+    # 如果路径不以 /v1/ 开头，则添加前缀
+    @missing_v1 {
+        not path /v1/*
+    }
+    rewrite @missing_v1 /v1{uri}
+
+    # 现在所有请求（最初带有 /v1/ 或重写后的）都转到后端
+    handle {
+        reverse_proxy http://host.docker.internal:1235 {
+            flush_interval -1
+            header_up Host {upstream_hostport}
+        }
+    }
+}

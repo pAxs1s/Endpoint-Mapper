@@ -1,0 +1,8 @@
+# 路由管理文件（用于替代手动编辑 Caddyfile）
+# 格式: <类型> <输入路径> <输出路径> [附加参数...]
+
+response /api/version 200 { "version": "0.23.1" }
+route /api/tags /v1/models
+subroute /api /v1
+
+prefix /v1

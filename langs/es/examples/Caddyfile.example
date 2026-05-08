@@ -1,0 +1,39 @@
+{
+    auto_https off
+}
+
+:8080 {
+    log {
+        output discard
+    }
+
+    @version path /api/version /v1/api/version
+    handle @version {
+        respond 200 {
+            body `{ "version": "1.0" }`
+        }
+    }
+
+    @tags path /api/tags /v1/api/tags
+    handle @tags {
+        rewrite * /v1/models
+        reverse_proxy http://host.docker.internal:1235 {
+            flush_interval -1
+            header_up Host {upstream_hostport}
+        }
+    }
+
+    # Si la ruta no comienza con /v1/, agregar el prefijo
+    @missing_v1 {
+        not path /v1/*
+    }
+    rewrite @missing_v1 /v1{uri}
+
+    # Ahora todas las peticiones (inicialmente con /v1/ o después del rewrite) van al backend
+    handle {
+        reverse_proxy http://host.docker.internal:1235 {
+            flush_interval -1
+            header_up Host {upstream_hostport}
+        }
+    }
+}

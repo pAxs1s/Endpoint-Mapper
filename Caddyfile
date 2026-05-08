@@ -1,0 +1,41 @@
+{
+    auto_https off
+}
+
+:8080 {
+    log {
+        output discard
+    }
+
+    @response_1 path /version
+    handle @response_1 {
+        respond 200 {
+            body `{ "version": "1.0.0" }`
+        }
+    }
+
+    @route_2 path /api/info
+    handle @route_2 {
+        rewrite * /info
+        reverse_proxy http://host.docker.internal:1235 {
+            flush_interval -1
+            header_up Host {upstream_hostport}
+        }
+    }
+
+    @subroute_3 path /v1 /v1/*
+    handle @subroute_3 {
+        uri replace /v1 /v2
+        reverse_proxy http://host.docker.internal:1235 {
+            flush_interval -1
+            header_up Host {upstream_hostport}
+        }
+    }
+
+    handle {
+        reverse_proxy http://host.docker.internal:1235 {
+            flush_interval -1
+            header_up Host {upstream_hostport}
+        }
+    }
+}

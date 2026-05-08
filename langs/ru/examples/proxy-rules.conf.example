@@ -1,0 +1,8 @@
+# Файл управления маршрутами (Используется вместо ручного редактирования Caddyfile)
+# Формат: <type> <in_path> <out_path> [extra...]
+
+response /api/version 200 { "version": "0.23.1" }
+route /api/tags /v1/models
+subroute /api /v1
+
+prefix /v1
